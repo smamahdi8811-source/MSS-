@@ -1,0 +1,69 @@
+Sunday, May 24, 2026
+
+import streamlit as st
+import streamlit.components.v1 as components
+import random
+
+# App Configuration
+st.set_page_config(page_title="MAHADI", layout="wide")
+
+# Master Password
+SECRET_PASSWORD = "220650"
+
+def check_password():
+    if "logged_in" not in st.session_state:
+        st.session_state.logged_in = False
+    
+    if not st.session_state.logged_in:
+        st.title("🔒 MAHADI Trading Station")
+        st.write("Please enter your access password to continue.")
+        pwd = st.text_input("Access Password:", type="password")
+        if st.button("Unlock"):
+            if pwd == SECRET_PASSWORD:
+                st.session_state.logged_in = True
+                st.rerun()
+            else:
+                st.error("Invalid password! Access denied.")
+        return False
+    return True
+
+if check_password():
+    st.markdown("<h1 style='text-align: center; color: #00E5FF;'>⚡ MAHADI TRADING STATION</h1>", unsafe_allow_html=True)
+    
+    # Market Selector
+    market = st.selectbox("Select Market:", 
+                          ["EUR/USD", "GBP/USD", "USD/JPY", "AUD/USD", "Gold (XAU/USD)"])
+    
+    symbol_map = {
+        "EUR/USD": "FX:EURUSD",
+        "GBP/USD": "FX:GBPUSD",
+        "USD/JPY": "FX:USDJPY",
+        "AUD/USD": "FX:AUDUSD",
+        "Gold (XAU/USD)": "OANDA:XAUUSD"
+    }
+    
+    col1, col2 = st.columns([3, 1])
+    
+    with col1:
+        st.subheader(f"Live Chart: {market}")
+        chart_code = f'''
+        <div class="tradingview-widget-container">
+          <div id="tv_chart"></div>
+          <script type="text/javascript" src="https://s3.tradingview.com/tv.js"></script>
+          <script type="text/javascript">
+          new TradingView.widget({{"width":"100%","height":500,"symbol":"{symbol_map[market]}","interval":"1","theme":"dark","container_id":"tv_chart"}});
+          </script>
+        </div>
+        '''
+        components.html(chart_code, height=520)
+    
+    with col2:
+        st.subheader("Live Signals")
+        for asset in ["EUR/USD", "GBP/USD", "USD/JPY", "Gold (XAU/USD)"]:
+            sig = random.choice(['🟢 CALL', '🔴 PUT'])
+            st.markdown(f'''
+            <div style="background:#262730; padding:15px; border-radius:8px; margin-bottom:10px;">
+                <strong>{asset}</strong><br>
+                <span style="font-size:20px; font-weight:bold;">{sig}</span>
+            </div>
+            ''', unsafe_allow_html=True)
